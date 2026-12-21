@@ -8,7 +8,8 @@
     "scheme": "gobusclient",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.klist1337.gobus-client"
     },
     "android": {
       "adaptiveIcon": {
@@ -28,15 +29,31 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#ffffff",
+          "image": "./assets/images/splash-gobus.png",
+          "imageWidth": 184,
+          "dark": {
+            "backgroundColor": "#0e110f",
+            "image": "./assets/images/splash-gobus-dark.png"
+          }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "066755e3-c41c-4996-ac41-00115663dfa0"
+      }
+    },
+    "owner": "gobus-voyage"
   }
 }
