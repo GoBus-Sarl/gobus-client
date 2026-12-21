@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { Button, Field, Group, Screen, T } from '@/components/ui';
+import { Brand, Button, Field, Group, Screen, T } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { apiData, ApiError, errorMessage } from '@/lib/api';
 import { toMobileMoney } from '@/lib/format';
@@ -58,7 +58,6 @@ export default function Signup() {
 
   return (
     <Screen
-      title="Créer un compte"
       bottom={
         <>
           <T variant="small" tone="muted" style={{ marginBottom: 12 }}>
@@ -67,6 +66,12 @@ export default function Signup() {
           <Button label="Créer mon compte" loading={busy} onPress={submit} />
         </>
       }>
+      <View style={{ marginBottom: 20 }}>
+        <Brand />
+      </View>
+      <T variant="title" accessibilityRole="header" style={{ marginBottom: 16 }}>
+        Créer un compte
+      </T>
       <Group>
         <Field label="Nom complet" value={form.name} onChangeText={set('name')} autoComplete="name" textContentType="name" />
         <Field label="Téléphone" prefix="+225" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />

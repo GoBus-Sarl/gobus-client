@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Button, Field, Group, Screen } from '@/components/ui';
+import { Brand, Button, Field, Group, Screen, T } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { apiData, ApiError, errorMessage } from '@/lib/api';
 import type { AuthPayload } from '@/lib/types';
@@ -45,13 +46,18 @@ export default function Login() {
 
   return (
     <Screen
-      title="Connexion"
       bottom={
         <>
           <Button label="Se connecter" loading={busy} onPress={submit} />
           <Button variant="secondary" label="Pas encore de compte ? Créer un compte" onPress={() => router.replace({ pathname: '/signup', params: next ? { next } : {} })} />
         </>
       }>
+      <View style={{ marginBottom: 20 }}>
+        <Brand />
+      </View>
+      <T variant="title" accessibilityRole="header" style={{ marginBottom: 16 }}>
+        Connexion
+      </T>
       <Group>
         <Field label="E-mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
         <Field label="Mot de passe" value={password} onChangeText={setPassword} secure autoCapitalize="none" autoComplete="current-password" textContentType="password" error={error} />
