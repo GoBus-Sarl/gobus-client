@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "786616286910",
+    "project_id": "gobus-client",
+    "storage_bucket": "gobus-client.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:786616286910:android:eae2903acd8396fb2d28ef",
+        "android_client_info": {
+          "package_name": "com.gobusvoyage.gobusclient"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbHuGaBbKme1eUkye7iYkar5cOwAyJKww"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

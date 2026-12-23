@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.gobusvoyage.gobusclient"
+      "package": "com.gobusvoyage.gobusclient",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "server",
