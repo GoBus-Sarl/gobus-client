@@ -25,7 +25,11 @@ export default function Notifications() {
   const reminders = useReminders();
 
   const toggleReminders = async (on: boolean) => {
-    if (await reminders.setEnabled(on)) return;
+    try {
+      if (await reminders.setEnabled(on)) return;
+    } catch (e) {
+      return toast(errorMessage(e));
+    }
     Alert.alert(
       'Notifications désactivées',
       'Autorisez les notifications de GoBus dans les réglages du téléphone pour recevoir les rappels de voyage.',

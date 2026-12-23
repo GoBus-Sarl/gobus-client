@@ -70,6 +70,7 @@ export type User = {
   notifySms: boolean | null;
   notifyEmail: boolean | null;
   notifyPromotions: boolean | null;
+  notifyPush?: boolean | null;
 };
 
 export type AuthPayload = {

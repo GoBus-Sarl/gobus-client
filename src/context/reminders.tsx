@@ -1,22 +1,15 @@
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 
 import { useAuth } from '@/context/auth';
-import {
-  bookingIdFromResponse,
-  cancelTripReminders,
-  ensurePermission,
-  plannedReminders,
-  supported,
-  syncTripReminders,
-} from '@/lib/notifications';
-import { useBookings } from '@/lib/queries';
-import { keys, storage } from '@/lib/storage';
+import { bookingState } from '@/lib/format';
+import { bookingIdFromResponse, ensurePermission, registerPushToken, supported, unregisterPushToken } from '@/lib/notifications';
+import { useBookings, useUpdatePreferences } from '@/lib/queries';
 
 type RemindersValue = {
   supported: boolean;
-  /** User preference (on by default). */
+  /** Account preference `notifyPush` (on by default). */
   enabled: boolean;
   /** Turns reminders on/off. Resolves `false` when turning on fails because notifications are not allowed. */
   setEnabled: (on: boolean) => Promise<boolean>;
@@ -24,46 +17,35 @@ type RemindersValue = {
 
 const RemindersContext = createContext<RemindersValue | null>(null);
 
-/** Keeps the device's trip reminders in sync with the signed-in user's bookings. */
+/** Registers this device for the backend's trip reminder pushes while the user is signed in. */
 export function RemindersProvider({ children }: { children: ReactNode }) {
-  const { signedIn } = useAuth();
+  const { signedIn, user } = useAuth();
   const { data: bookings } = useBookings();
-  const [enabled, setEnabledState] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  const update = useUpdatePreferences();
+  const enabled = user?.notifyPush !== false;
+  // Ask for permission only once the user has a paid trip ahead (contextual prompt).
+  const hasUpcomingTrip = !!bookings?.some((b) => b.status === 'CONFIRMED' && bookingState(b) === 'Valide');
 
   useEffect(() => {
-    storage
-      .get(keys.tripReminders)
-      .then((v) => setEnabledState(v !== '0'))
-      .finally(() => setLoaded(true));
-  }, []);
-
-  useEffect(() => {
-    if (!supported || !loaded) return;
-    if (!signedIn || !enabled) {
-      void cancelTripReminders().catch(() => {});
+    if (!supported || !signedIn || !user) return;
+    if (!enabled) {
+      void unregisterPushToken();
       return;
     }
-    if (!bookings) return;
-    let cancelled = false;
     (async () => {
-      // Only ask for permission once the user actually has a trip to be reminded of.
-      const ask = plannedReminders(bookings).length > 0;
-      const granted = await ensurePermission(ask);
-      if (cancelled) return;
-      await (granted ? syncTripReminders(bookings) : cancelTripReminders());
+      if (await ensurePermission(hasUpcomingTrip)) await registerPushToken();
     })().catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [signedIn, enabled, bookings, loaded]);
+  }, [signedIn, user, enabled, hasUpcomingTrip]);
 
-  const setEnabled = useCallback(async (on: boolean) => {
-    if (on && !(await ensurePermission(true))) return false;
-    setEnabledState(on);
-    await storage.set(keys.tripReminders, on ? '1' : '0');
-    return true;
-  }, []);
+  const { mutateAsync } = update;
+  const setEnabled = useCallback(
+    async (on: boolean) => {
+      if (on && !(await ensurePermission(true))) return false;
+      await mutateAsync({ notifyPush: on });
+      return true;
+    },
+    [mutateAsync],
+  );
 
   const value = useMemo(() => ({ supported, enabled, setEnabled }), [enabled, setEnabled]);
   return <RemindersContext.Provider value={value}>{children}</RemindersContext.Provider>;

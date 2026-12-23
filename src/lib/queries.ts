@@ -123,7 +123,7 @@ export function useUpdateProfile() {
 export function useUpdatePreferences() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: Partial<Pick<User, 'notifySms' | 'notifyEmail' | 'notifyPromotions'>>) =>
+    mutationFn: (body: Partial<Pick<User, 'notifySms' | 'notifyEmail' | 'notifyPromotions' | 'notifyPush'>>) =>
       apiData<User>('/users/update/preference', { method: 'PATCH', body }),
     onMutate: (body) => {
       const previous = qc.getQueryData<User>(['me']);

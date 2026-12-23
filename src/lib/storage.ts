@@ -34,5 +34,4 @@ export const keys = {
   theme: 'gobus_theme',
   recent: 'gobus_recent_searches',
   welcomeSeen: 'gobus_welcome_seen',
-  tripReminders: 'gobus_trip_reminders',
 } as const;

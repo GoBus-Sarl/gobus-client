@@ -63,7 +63,7 @@ function ProfileForm({ user }: { user: User }) {
     try {
       await api('/users/delete', { method: 'DELETE' });
       setDeleting(false);
-      await signOut();
+      await signOut({ expired: true }); // the backend already removed this device's push tokens
       toast('Votre compte a été supprimé');
       router.dismissTo('/');
     } catch (e) {
