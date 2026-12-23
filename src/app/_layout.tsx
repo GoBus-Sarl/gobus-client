@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { ToastProvider } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/context/auth';
 import { BookingProvider } from '@/context/booking';
+import { RemindersProvider, useReminderTaps } from '@/context/reminders';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -22,6 +23,8 @@ function RootStack() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  useReminderTaps(ready && signedIn);
 
   if (!ready) return null;
 
@@ -62,11 +65,13 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <BookingProvider>
-            <ToastProvider>
-              <RootStack />
-            </ToastProvider>
-          </BookingProvider>
+          <RemindersProvider>
+            <BookingProvider>
+              <ToastProvider>
+                <RootStack />
+              </ToastProvider>
+            </BookingProvider>
+          </RemindersProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
